@@ -27,6 +27,7 @@ go.work
 go.work.sum
 
 # env file
+themes
 .env
 
 # Editor/IDE
