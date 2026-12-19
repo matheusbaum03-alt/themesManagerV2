@@ -25,7 +25,7 @@ type Theme struct {
 
 func (fe FileEntry) Apply() error {
 	if fe.Type == "dir" {
-		err := os.MkdirAll(fe.Output, 0o644)
+		err := os.MkdirAll(fe.Output, 0o755)
 		if err != nil {
 			return err
 		}
@@ -108,7 +108,7 @@ func MakeTheme(reloads, toRemove, inputs []string, themeName string) (Theme, err
 		return Theme{}, err
 	}
 	themeRoot := filepath.Join(home, "themes", themeName)
-	err = os.MkdirAll(filepath.Join(home, "themes", themeName), 0o644)
+	err = os.MkdirAll(filepath.Join(home, "themes", themeName), 0o744)
 	if err != nil {
 		return Theme{}, err
 	}
@@ -135,7 +135,7 @@ func MakeTheme(reloads, toRemove, inputs []string, themeName string) (Theme, err
 			Output: path,
 			Type:   "file",
 		})
-		err = os.MkdirAll(filepath.Dir(path), 0o644)
+		err = os.MkdirAll(filepath.Dir(path), 0o755)
 		if err != nil {
 			fmt.Println("Warning incomplete theme")
 			return Theme{}, err

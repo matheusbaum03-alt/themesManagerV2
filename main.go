@@ -78,7 +78,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err.Error())
 		}
-	} else if os.Args[2] == "make" {
+	} else if os.Args[1] == "make" {
 		name, rmed, reload, files := argParse()
 		final, err := thmtypes.MakeTheme(reload, rmed, files, name)
 		if err != nil {
@@ -97,5 +97,7 @@ func main() {
 		for _, s := range final.Reloads {
 			fmt.Println("    " + s)
 		}
+	} else {
+		fmt.Println("Unknown command")
 	}
 }
