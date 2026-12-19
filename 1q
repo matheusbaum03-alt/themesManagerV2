@@ -1,0 +1,57 @@
+package main
+
+import (
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+
+	thmtypes "themes/thmTypes"
+)
+
+func createTheme(targets []string, name string) (thmtypes.Theme, error) {
+	var mp map[string]string
+	for _, target := range targets {
+		stat, err := os.Stat(target)
+		if err != nil {
+			return thmtypes.Theme{}, err
+		}
+		target, err = filepath.Abs(target)
+		if err != nil {
+			return thmtypes.Theme{}, err
+		}
+		if !stat.IsDir() {
+			if t, ok := mp[target]; !ok {
+				mp[target] = "file"
+			} else {
+				if t != "file" {
+					return thmtypes.Theme{}, fmt.Errorf("realy weird %s was added twice and it's type changed", target)
+				}
+			}
+		}
+		err = filepath.WalkDir(target, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			clean, err := filepath.Abs(path)
+			if err != nil {
+				return err
+			}
+			if d.IsDir() {
+				mp[clean] = "dir"
+			} else if !d.Type().IsRegular() {
+				fmt.Println("Weird file at " + clean + " probably symlink ignoring")
+				return nil
+			} else {
+				mp[clean] = "file"
+			}
+			return nil
+		})
+		if err != nil {
+			return thmtypes.Theme{}, nil
+		}
+	}
+}
+
+func main() {
+}
